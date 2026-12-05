@@ -24,6 +24,7 @@
 
 import { FileSystem, Path, Ptr } from "spinal-core-connectorjs_type";
 import axiosRetry from "axios-retry";
+import * as spinalCore from "spinal-core-connectorjs_type";
 import axios from "axios";
 // im;
 // const Q = require("q");
@@ -52,6 +53,21 @@ export function s4(): string {
 		.substring(1);
 }
 
+/**
+ * The session of the connection for a file read (X-Spinal-Session), for the hubs that ask for it (SpinalHub 4.3.0 and
+ * later with --files-need-session): given by pathFileRequest of spinal-core-connectorjs 2.6.0 and later. With an older
+ * connector, or no connection yet, no header: the request is the same as before.
+ */
+function hubFileHeaders(serverId: number | undefined): { [name: string]: string } {
+	const pathFileRequest = (spinalCore as any).pathFileRequest;
+	if (typeof pathFileRequest !== "function" || serverId === undefined) return {};
+	try {
+		return pathFileRequest(serverId).headers || {};
+	} catch (e) {
+		return {};
+	}
+}
+
 export async function getPathData(path_ptr: Ptr<Path>, hubUrl: string = "") {
 	const pathModel = await loadPtr(path_ptr);
 	await waitPathModelReady(pathModel);
@@ -59,7 +75,7 @@ export async function getPathData(path_ptr: Ptr<Path>, hubUrl: string = "") {
 	const path = `${hubUrl}/sceen/_?u=${pathModel._server_id}`;
 	const client = axios.create({ baseURL: hubUrl });
 	axiosRetry(client, { retries: 3, retryDelay: axiosRetry.exponentialDelay });
-	return client.get(path, { responseType: "arraybuffer" }).then((response) => {
+	return client.get(path, { responseType: "arraybuffer", headers: hubFileHeaders(pathModel._server_id) }).then((response) => {
 		// return Buffer.from(response.data);
 		return new Uint8Array(response.data);
 	});

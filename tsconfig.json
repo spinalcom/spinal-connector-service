@@ -1,7 +1,10 @@
 {
 	"compilerOptions": {
-		"target": "es2015",
-		"module": "commonjs",
+		"target": "ES2019",
+		"module": "node20",
+		"moduleResolution": "nodenext",
+		"strict": false,
+		"types": ["node"],
 		"rootDir": "src",
 		"outDir": "dist",
 		"noImplicitAny": false,

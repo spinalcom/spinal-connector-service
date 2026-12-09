@@ -1,12 +1,6 @@
 "use strict";
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SpinalOrganModel = void 0;
@@ -14,7 +8,7 @@ const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
 const constants_1 = require("../utils/constants");
 // import { v4 as uuidv4 } from "uuid";
 const spinal_model_graph_1 = require("spinal-model-graph");
-const ModelsInfo_1 = require("./ModelsInfo");
+const ModelsInfo_1 = __importDefault(require("./ModelsInfo"));
 const functions_1 = require("../utils/functions");
 const lifecycle_1 = require("../utils/lifecycle");
 /**
@@ -76,30 +70,26 @@ class SpinalOrganModel extends spinal_core_connectorjs_1.Model {
     getModels() {
         return { discover: this.discover, pilot: this.pilot, listener: this.listener };
     }
-    linkOrganToContext(context) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const contextId = context.getId().get();
-            if (this.isReferencedInContext(contextId))
-                throw new Error(`Organ is already referenced in context`);
-            const node = new spinal_model_graph_1.SpinalNode(this.name.get(), this.type.get(), this);
-            return context.addChildInContext(node, constants_1.CONTEXT_TO_ORGAN_RELATION, spinal_model_graph_1.SPINAL_RELATION_PTR_LST_TYPE, context).then(() => {
-                this.addReference(contextId, node);
-                return true;
-            });
+    async linkOrganToContext(context) {
+        const contextId = context.getId().get();
+        if (this.isReferencedInContext(contextId))
+            throw new Error(`Organ is already referenced in context`);
+        const node = new spinal_model_graph_1.SpinalNode(this.name.get(), this.type.get(), this);
+        return context.addChildInContext(node, constants_1.CONTEXT_TO_ORGAN_RELATION, spinal_model_graph_1.SPINAL_RELATION_PTR_LST_TYPE, context).then(() => {
+            this.addReference(contextId, node);
+            return true;
         });
     }
-    unlinkOrganFromContext(context) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const contextId = context.getId().get();
-            if (!this.isReferencedInContext(contextId))
-                throw new Error(`Organ is not referenced in context`);
-            const node = (yield (0, functions_1.loadPtr)(this.references[contextId]));
-            if (!node)
-                throw new Error(`Referenced node not found in graph`);
-            return context.removeChild(node, constants_1.CONTEXT_TO_ORGAN_RELATION, spinal_model_graph_1.SPINAL_RELATION_PTR_LST_TYPE).then((result) => {
-                this.removeReference(contextId);
-                return true;
-            });
+    async unlinkOrganFromContext(context) {
+        const contextId = context.getId().get();
+        if (!this.isReferencedInContext(contextId))
+            throw new Error(`Organ is not referenced in context`);
+        const node = (await (0, functions_1.loadPtr)(this.references[contextId]));
+        if (!node)
+            throw new Error(`Referenced node not found in graph`);
+        return context.removeChild(node, constants_1.CONTEXT_TO_ORGAN_RELATION, spinal_model_graph_1.SPINAL_RELATION_PTR_LST_TYPE).then((result) => {
+            this.removeReference(contextId);
+            return true;
         });
     }
     isReferencedInContext(contextId) {
@@ -108,13 +98,11 @@ class SpinalOrganModel extends spinal_core_connectorjs_1.Model {
     getAllContextIds() {
         return this.references._attribute_names || [];
     }
-    getReferenceByContext(contextId) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (!this.isReferencedInContext(contextId))
-                return null;
-            const node = (yield (0, functions_1.loadPtr)(this.references[contextId]));
-            return node || null;
-        });
+    async getReferenceByContext(contextId) {
+        if (!this.isReferencedInContext(contextId))
+            return null;
+        const node = (await (0, functions_1.loadPtr)(this.references[contextId]));
+        return node || null;
     }
     addReference(contextId, spinalNode) {
         const refFound = this.references[contextId];
@@ -123,16 +111,14 @@ class SpinalOrganModel extends spinal_core_connectorjs_1.Model {
         this.references.add_attr({ [contextId]: new spinal_core_connectorjs_1.Ptr(spinalNode) });
         return spinalNode;
     }
-    getAllReferences() {
-        return __awaiter(this, void 0, void 0, function* () {
-            const contextIds = this.getAllContextIds();
-            const promises = contextIds.map((contextId) => __awaiter(this, void 0, void 0, function* () {
-                const node = yield this.getReferenceByContext(contextId);
-                return [contextId, node];
-            }));
-            const entries = yield Promise.all(promises);
-            return Object.fromEntries(entries);
+    async getAllReferences() {
+        const contextIds = this.getAllContextIds();
+        const promises = contextIds.map(async (contextId) => {
+            const node = await this.getReferenceByContext(contextId);
+            return [contextId, node];
         });
+        const entries = await Promise.all(promises);
+        return Object.fromEntries(entries);
     }
     removeReference(contextId) {
         if (this.isReferencedInContext(contextId))
@@ -146,17 +132,15 @@ class SpinalOrganModel extends spinal_core_connectorjs_1.Model {
         if (!this.listener)
             this.add_attr({ listener: new ModelsInfo_1.default() });
     }
-    checkOrganDataValidity() {
-        return __awaiter(this, void 0, void 0, function* () {
-            try {
-                this._checkModelValidity();
-                yield this._checkListenerValidity();
-            }
-            catch (error) {
-                return { valid: false, message: error.message };
-            }
-            return { valid: true };
-        });
+    async checkOrganDataValidity() {
+        try {
+            this._checkModelValidity();
+            await this._checkListenerValidity();
+        }
+        catch (error) {
+            return { valid: false, message: error.message };
+        }
+        return { valid: true };
     }
     ////////////// ADD MODELS //////////////
     addDiscoverModelToGraph(discoverModel) {
@@ -231,16 +215,14 @@ class SpinalOrganModel extends spinal_core_connectorjs_1.Model {
             throw `"Pilot" property on organ Model is not valid`;
         return true;
     }
-    _checkListenerValidity() {
-        return __awaiter(this, void 0, void 0, function* () {
-            const listenerModels = yield this.getListenerModelFromGraph();
-            const devices = yield (0, lifecycle_1.getOrganDeviceNode)(this);
-            const deviceListeners = yield (0, lifecycle_1.getDeviceListener)(Object.values(devices).flat());
-            const comparisonResult = yield (0, lifecycle_1._compareDeviceListeners)(Array.from(listenerModels || []), deviceListeners);
-            if (!comparisonResult.valid)
-                throw comparisonResult.message;
-            return true;
-        });
+    async _checkListenerValidity() {
+        const listenerModels = await this.getListenerModelFromGraph();
+        const devices = await (0, lifecycle_1.getOrganDeviceNode)(this);
+        const deviceListeners = await (0, lifecycle_1.getDeviceListener)(Object.values(devices).flat());
+        const comparisonResult = await (0, lifecycle_1._compareDeviceListeners)(Array.from(listenerModels || []), deviceListeners);
+        if (!comparisonResult.valid)
+            throw comparisonResult.message;
+        return true;
     }
 }
 exports.SpinalOrganModel = SpinalOrganModel;

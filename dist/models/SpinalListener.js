@@ -1,13 +1,4 @@
 "use strict";
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SpinalListener = void 0;
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
@@ -74,23 +65,23 @@ class SpinalListener extends spinal_core_connectorjs_1.Model {
         return (0, functions_1.loadPtr)(this.profile);
     }
     addToGraph() {
-        return this.getOrgan().then((organNode) => __awaiter(this, void 0, void 0, function* () {
-            const organModel = yield organNode.getElement(true);
+        return this.getOrgan().then(async (organNode) => {
+            const organModel = await organNode.getElement(true);
             if (organModel) {
-                yield this.addToDevice(); // add reference to listener in device
+                await this.addToDevice(); // add reference to listener in device
                 return organModel.addListenerModelToGraph(this); // add listener to organ listener list
             }
-        }));
+        });
     }
     removeFromGraph() {
         const promises = [this.getOrgan(), this.getBmsDevice()];
-        return Promise.all(promises).then(([organNode, deviceNode]) => __awaiter(this, void 0, void 0, function* () {
-            const organModel = yield organNode.getElement(true);
+        return Promise.all(promises).then(async ([organNode, deviceNode]) => {
+            const organModel = await organNode.getElement(true);
             if (organModel) {
                 deviceNode.info.rem_attr("listener"); // remove reference to listener in device
                 return organModel.removeListenerModelFromGraph(this); // remove listener from organ listener list
             }
-        }));
+        });
     }
     addToDevice() {
         return this.getBmsDevice().then((device) => {

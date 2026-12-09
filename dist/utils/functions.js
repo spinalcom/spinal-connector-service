@@ -22,20 +22,19 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.generateUniqueId = exports.loadPtr = exports.getPathData = exports.s4 = exports.guid = exports.waitModelReady = void 0;
+exports.waitModelReady = waitModelReady;
+exports.guid = guid;
+exports.s4 = s4;
+exports.getPathData = getPathData;
+exports.loadPtr = loadPtr;
+exports.generateUniqueId = generateUniqueId;
 const spinal_core_connectorjs_type_1 = require("spinal-core-connectorjs_type");
-const axios_retry_1 = require("axios-retry");
-const axios_1 = require("axios");
+const axios_retry_1 = __importDefault(require("axios-retry"));
+const axios_1 = __importDefault(require("axios"));
 // im;
 // const Q = require("q");
 function waitModelReady() {
@@ -50,31 +49,25 @@ function waitModelReady() {
         waitModelReadyLoop();
     });
 }
-exports.waitModelReady = waitModelReady;
 function guid(name) {
     return `${name}-${s4() + s4()}-${s4()}-${s4()}-${s4()}-${s4() + s4() + s4()}-${Date.now().toString(16)}`;
 }
-exports.guid = guid;
 function s4() {
     return Math.floor((1 + Math.random()) * 0x10000)
         .toString(16)
         .substring(1);
 }
-exports.s4 = s4;
-function getPathData(path_ptr, hubUrl = "") {
-    return __awaiter(this, void 0, void 0, function* () {
-        const pathModel = yield loadPtr(path_ptr);
-        yield waitPathModelReady(pathModel);
-        const path = `${hubUrl}/sceen/_?u=${pathModel._server_id}`;
-        const client = axios_1.default.create({ baseURL: hubUrl });
-        (0, axios_retry_1.default)(client, { retries: 3, retryDelay: axios_retry_1.default.exponentialDelay });
-        return client.get(path, { responseType: "arraybuffer" }).then((response) => {
-            // return Buffer.from(response.data);
-            return new Uint8Array(response.data);
-        });
+async function getPathData(path_ptr, hubUrl = "") {
+    const pathModel = await loadPtr(path_ptr);
+    await waitPathModelReady(pathModel);
+    const path = `${hubUrl}/sceen/_?u=${pathModel._server_id}`;
+    const client = axios_1.default.create({ baseURL: hubUrl });
+    (0, axios_retry_1.default)(client, { retries: 3, retryDelay: axios_retry_1.default.exponentialDelay });
+    return client.get(path, { responseType: "arraybuffer" }).then((response) => {
+        // return Buffer.from(response.data);
+        return new Uint8Array(response.data);
     });
 }
-exports.getPathData = getPathData;
 function waitPathModelReady(pathModel) {
     return new Promise((resolve) => {
         const waitPathModelReadyLoop = () => {
@@ -97,7 +90,6 @@ function loadPtr(ptr) {
         }
     });
 }
-exports.loadPtr = loadPtr;
 function generateUniqueId() {
     return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
         const random = (Math.random() * 16) | 0;
@@ -105,5 +97,4 @@ function generateUniqueId() {
         return value.toString(16);
     });
 }
-exports.generateUniqueId = generateUniqueId;
 //# sourceMappingURL=functions.js.map

@@ -1,17 +1,41 @@
 "use strict";
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ModelsInfo = void 0;
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
-const lodash = require("lodash");
+const lodash = __importStar(require("lodash"));
 /**
  * Represents a generic container for managing a list of models with change tracking and debounced modification date updates.
  *
@@ -41,45 +65,37 @@ class ModelsInfo extends spinal_core_connectorjs_1.Model {
         });
         this._debounceChange = lodash.debounce(() => this.modification_date.set(Date.now()), 1000);
     }
-    addModel(model) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const dataList = yield this.getList();
-            dataList.push(model);
-            this.length.set(dataList.length);
-            this._debounceChange();
-            return this.length.get();
+    async addModel(model) {
+        const dataList = await this.getList();
+        dataList.push(model);
+        this.length.set(dataList.length);
+        this._debounceChange();
+        return this.length.get();
+    }
+    async removeModel(model) {
+        const dataList = await this.getList();
+        dataList.remove(model);
+        this.length.set(dataList.length);
+        return this.length.get();
+    }
+    async getList() {
+        return new Promise((resolve) => {
+            this.data.load((discoverList) => resolve(discoverList));
         });
     }
-    removeModel(model) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const dataList = yield this.getList();
-            dataList.remove(model);
-            this.length.set(dataList.length);
-            return this.length.get();
-        });
-    }
-    getList() {
-        return __awaiter(this, void 0, void 0, function* () {
-            return new Promise((resolve) => {
-                this.data.load((discoverList) => resolve(discoverList));
-            });
-        });
-    }
-    consumeModels() {
-        return __awaiter(this, void 0, void 0, function* () {
-            const dataList = yield this.getList();
-            const arr = Array.from(dataList);
-            this.length.set(0);
-            dataList.clear();
-            return arr;
-        });
+    async consumeModels() {
+        const dataList = await this.getList();
+        const arr = Array.from(dataList);
+        this.length.set(0);
+        dataList.clear();
+        return arr;
     }
     listenToChange(callback) {
-        this.modification_date.bind(() => __awaiter(this, void 0, void 0, function* () {
-            const dataList = yield this.getList();
+        this.modification_date.bind(async () => {
+            const dataList = await this.getList();
             const arr = Array.from(dataList);
             callback(arr);
-        }));
+        });
     }
 }
 exports.ModelsInfo = ModelsInfo;

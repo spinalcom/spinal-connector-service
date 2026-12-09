@@ -1,20 +1,44 @@
 "use strict";
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SpinalDiscover = void 0;
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
 // import { v4 as uuidv4 } from "uuid";
 const constants_1 = require("../utils/constants");
 const functions_1 = require("../utils/functions");
-const gzip = require("node-gzip");
+const gzip = __importStar(require("node-gzip"));
 /**
  * Represents a discovery model for managing and tracking the discovery process
  * of models within a SpinalGraph context. This class provides methods to interact
@@ -72,10 +96,8 @@ class SpinalDiscover extends spinal_core_connectorjs_1.Model {
     getGraph() {
         return (0, functions_1.loadPtr)(this.graph);
     }
-    getOrgan() {
-        return __awaiter(this, void 0, void 0, function* () {
-            return (0, functions_1.loadPtr)(this.organ);
-        });
+    async getOrgan() {
+        return (0, functions_1.loadPtr)(this.organ);
     }
     getContext() {
         return (0, functions_1.loadPtr)(this.context);
@@ -87,50 +109,42 @@ class SpinalDiscover extends spinal_core_connectorjs_1.Model {
         this.state.set(Array.from(choicesSet).indexOf(state));
     }
     addToGraph() {
-        return this.getOrgan().then((organNode) => __awaiter(this, void 0, void 0, function* () {
-            const organ = yield organNode.getElement(true);
+        return this.getOrgan().then(async (organNode) => {
+            const organ = await organNode.getElement(true);
             return organ.addDiscoverModelToGraph(this);
-        }));
+        });
     }
     removeFromGraph() {
-        return this.getOrgan().then((organNode) => __awaiter(this, void 0, void 0, function* () {
-            const organ = yield organNode.getElement(true);
+        return this.getOrgan().then(async (organNode) => {
+            const organ = await organNode.getElement(true);
             return organ.removeDiscoverModelFromGraph(this);
-        }));
-    }
-    setTreeDiscovered(json) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const compressed = yield gzip.gzip(JSON.stringify(json));
-            const path = new spinal_core_connectorjs_1.Path(compressed);
-            if (this.treeDiscovered)
-                this.rem_attr("treeDiscovered");
-            this.add_attr({ treeDiscovered: new spinal_core_connectorjs_1.Ptr(path) });
         });
     }
-    setTreeToCreate(json) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const compressed = yield gzip.gzip(JSON.stringify(json));
-            const path = new spinal_core_connectorjs_1.Path(compressed);
-            if (this.treeToCreate)
-                this.rem_attr("treeToCreate");
-            this.add_attr({ treeToCreate: new spinal_core_connectorjs_1.Ptr(path) });
-        });
+    async setTreeDiscovered(json) {
+        const compressed = await gzip.gzip(JSON.stringify(json));
+        const path = new spinal_core_connectorjs_1.Path(compressed);
+        if (this.treeDiscovered)
+            this.rem_attr("treeDiscovered");
+        this.add_attr({ treeDiscovered: new spinal_core_connectorjs_1.Ptr(path) });
     }
-    getTreeDiscovered(hubUrl) {
-        return __awaiter(this, void 0, void 0, function* () {
-            // const pathData = await getPathData(this.treeDiscovered.data.value, hubUrl);
-            const pathData = yield (0, functions_1.getPathData)(this.treeDiscovered, hubUrl);
-            const decompressed = yield gzip.ungzip(pathData);
-            return JSON.parse(decompressed.toString());
-        });
+    async setTreeToCreate(json) {
+        const compressed = await gzip.gzip(JSON.stringify(json));
+        const path = new spinal_core_connectorjs_1.Path(compressed);
+        if (this.treeToCreate)
+            this.rem_attr("treeToCreate");
+        this.add_attr({ treeToCreate: new spinal_core_connectorjs_1.Ptr(path) });
     }
-    getTreeToCreate(hubUrl) {
-        return __awaiter(this, void 0, void 0, function* () {
-            // const pathData = await getPathData(this.treeToCreate.data.value, hubUrl);
-            const pathData = yield (0, functions_1.getPathData)(this.treeToCreate, hubUrl);
-            const decompressed = yield gzip.ungzip(pathData);
-            return JSON.parse(decompressed.toString());
-        });
+    async getTreeDiscovered(hubUrl) {
+        // const pathData = await getPathData(this.treeDiscovered.data.value, hubUrl);
+        const pathData = await (0, functions_1.getPathData)(this.treeDiscovered, hubUrl);
+        const decompressed = await gzip.ungzip(pathData);
+        return JSON.parse(decompressed.toString());
+    }
+    async getTreeToCreate(hubUrl) {
+        // const pathData = await getPathData(this.treeToCreate.data.value, hubUrl);
+        const pathData = await (0, functions_1.getPathData)(this.treeToCreate, hubUrl);
+        const decompressed = await gzip.ungzip(pathData);
+        return JSON.parse(decompressed.toString());
     }
 }
 exports.SpinalDiscover = SpinalDiscover;

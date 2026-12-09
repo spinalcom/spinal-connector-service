@@ -1,13 +1,4 @@
 "use strict";
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SpinalConnectorService = void 0;
 const constants_1 = require("../utils/constants");
@@ -45,22 +36,20 @@ class SpinalConnectorService {
         }
         return this._instance;
     }
-    initialize(connect, organInfo) {
-        return __awaiter(this, void 0, void 0, function* () {
-            this._organInfo = organInfo;
-            if (!organInfo.path)
-                organInfo.path = `${constants_1.DEFAULT_PATH}/${organInfo.name}.conf`;
-            let alreadyExists = true;
-            let organModel = yield (0, lifecycle_1.getOrganConfig)(connect, organInfo.path);
-            if (!organModel) {
-                alreadyExists = false;
-                organModel = yield (0, lifecycle_1.createOrganConfigFile)(connect, organInfo);
-            }
-            this.organConfigModel = organModel;
-            // const instancePm2 = await getPm2Instance(organInfo.name);
-            return { alreadyExists, node: organModel };
-            // return { alreadyExists, node: organModel, instancePm2 };
-        });
+    async initialize(connect, organInfo) {
+        this._organInfo = organInfo;
+        if (!organInfo.path)
+            organInfo.path = `${constants_1.DEFAULT_PATH}/${organInfo.name}.conf`;
+        let alreadyExists = true;
+        let organModel = await (0, lifecycle_1.getOrganConfig)(connect, organInfo.path);
+        if (!organModel) {
+            alreadyExists = false;
+            organModel = await (0, lifecycle_1.createOrganConfigFile)(connect, organInfo);
+        }
+        this.organConfigModel = organModel;
+        // const instancePm2 = await getPm2Instance(organInfo.name);
+        return { alreadyExists, node: organModel };
+        // return { alreadyExists, node: organModel, instancePm2 };
     }
     getOrganConfig() {
         return this.organConfigModel;

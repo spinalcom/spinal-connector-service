@@ -1,13 +1,4 @@
 "use strict";
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SpinalPilot = void 0;
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
@@ -83,41 +74,39 @@ class SpinalPilot extends spinal_core_connectorjs_1.Model {
         return (0, functions_1.loadPtr)(this.organ);
     }
     addToGraph() {
-        return this.getOrgan().then((organNode) => __awaiter(this, void 0, void 0, function* () {
-            const organModel = yield organNode.getElement(true);
+        return this.getOrgan().then(async (organNode) => {
+            const organModel = await organNode.getElement(true);
             if (organModel) {
                 return organModel.addPilotModelToGraph(this);
             }
             return -1;
-        }));
+        });
     }
     removeFromGraph() {
-        return this.getOrgan().then((organNode) => __awaiter(this, void 0, void 0, function* () {
-            const organModel = yield organNode.getElement(true);
+        return this.getOrgan().then(async (organNode) => {
+            const organModel = await organNode.getElement(true);
             if (organModel) {
                 return organModel.removePilotModelFromGraph(this);
             }
             return false;
-        }));
-    }
-    addToNode(endpoint) {
-        var _a;
-        return __awaiter(this, void 0, void 0, function* () {
-            try {
-                this.add_attr({ node: endpoint });
-                if (!((_a = endpoint === null || endpoint === void 0 ? void 0 : endpoint.info) === null || _a === void 0 ? void 0 : _a.pilot)) {
-                    endpoint.info.add_attr({ pilot: new spinal_core_connectorjs_1.Ptr(new spinal_core_connectorjs_1.Lst([this])) });
-                    return 1;
-                }
-                const pilotageLst = (yield (0, functions_1.loadPtr)(endpoint.info.pilot));
-                pilotageLst.push(this);
-                return pilotageLst.length;
-            }
-            catch (error) {
-                this.rem_attr("node");
-                return -1;
-            }
         });
+    }
+    async addToNode(endpoint) {
+        var _a;
+        try {
+            this.add_attr({ node: endpoint });
+            if (!((_a = endpoint === null || endpoint === void 0 ? void 0 : endpoint.info) === null || _a === void 0 ? void 0 : _a.pilot)) {
+                endpoint.info.add_attr({ pilot: new spinal_core_connectorjs_1.Ptr(new spinal_core_connectorjs_1.Lst([this])) });
+                return 1;
+            }
+            const pilotageLst = (await (0, functions_1.loadPtr)(endpoint.info.pilot));
+            pilotageLst.push(this);
+            return pilotageLst.length;
+        }
+        catch (error) {
+            this.rem_attr("node");
+            return -1;
+        }
     }
     removeFromNode() {
         var _a, _b;

@@ -1,3 +1,4 @@
+/// <reference types="node" preserve="true" />
 import * as lodash from "lodash";
 import { EventEmitter } from "events";
 import { QueueEvents } from "../utils/constants"

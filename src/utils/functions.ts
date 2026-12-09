@@ -52,7 +52,7 @@ export function s4(): string {
 		.substring(1);
 }
 
-export async function getPathData(path_ptr: Ptr<Path>, hubUrl: string = "") {
+export async function getPathData(path_ptr: Ptr<Path>, hubUrl: string = ""): Promise<Uint8Array> {
 	const pathModel = await loadPtr(path_ptr);
 	await waitPathModelReady(pathModel);
 

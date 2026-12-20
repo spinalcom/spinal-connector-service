@@ -9,7 +9,7 @@
     "dev": "rm -fr dist && tsc --watch & nodemon dist"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=20.19"
   },
   "keywords": [],
   "author": "",
